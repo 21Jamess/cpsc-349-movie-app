@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './App.css';
 
 function App() {
@@ -10,15 +10,7 @@ function App() {
   const ACCESS_TOKEN = process.env.REACT_APP_TMDB_ACCESS_TOKEN;
   const BASE_URL = 'https://api.themoviedb.org/3';
 
-  useEffect(() => {
-    fetchMovies();
-  }, [currentPage, searchQuery, sortBy]);
-
-  useEffect(() => {
-    fetchTotalPages();
-  }, [searchQuery, sortBy]);
-
-  const fetchMovies = async () => {
+  const fetchMovies = useCallback(async () => {
     let url;
 
     if (searchQuery) {
@@ -38,9 +30,9 @@ function App() {
     });
     const data = await response.json();
     setMovies(data.results || []);
-  };
+  }, [currentPage, searchQuery, sortBy, ACCESS_TOKEN, BASE_URL]);
 
-  const fetchTotalPages = async () => {
+  const fetchTotalPages = useCallback(async () => {
     let url;
 
     if (searchQuery) {
@@ -60,7 +52,15 @@ function App() {
     });
     const data = await response.json();
     setTotalPages(data.total_pages || 0);
-  };
+  }, [searchQuery, sortBy, ACCESS_TOKEN, BASE_URL]);
+
+  useEffect(() => {
+    fetchMovies();
+  }, [fetchMovies]);
+
+  useEffect(() => {
+    fetchTotalPages();
+  }, [fetchTotalPages]);
 
   const handleSearch = (e) => {
     setSearchQuery(e.target.value);
